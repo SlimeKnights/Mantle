@@ -13,6 +13,7 @@ license="MIT"
 Shared code for Slime Knights mods and others.
     '''
     displayURL="https://slimeknights.github.io/projects/#mantle"
+    updateJSONURL="https://slimeknights.github.io/assets/update/mantle.json"
 
 [[dependencies.mantle]]
     modId="neoforge"
