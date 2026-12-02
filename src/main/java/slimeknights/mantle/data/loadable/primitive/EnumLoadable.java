@@ -10,15 +10,22 @@ import slimeknights.mantle.data.loadable.mapping.EnumSetLoadable;
 import slimeknights.mantle.util.typed.TypedMap;
 
 import javax.annotation.Nullable;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 
 /** Loadable for an enum value */
-public record EnumLoadable<E extends Enum<E>>(Class<E> enumClass, E[] allowedValues) implements StringLoadable<E> {
+public record EnumLoadable<E extends Enum<E>>(Class<E> enumClass, Set<E> allowed) implements StringLoadable<E> {
   public EnumLoadable(Class<E> enumClass) {
-    this(enumClass, enumClass.getEnumConstants());
+    this(enumClass, Set.of(enumClass.getEnumConstants()));
+  }
+
+  /** @deprecated use {@link #of(Enum[])} */
+  @Deprecated(forRemoval = true)
+  public EnumLoadable(Class<E> enumClass, E[] allowedValues) {
+    this(enumClass, Set.of(allowedValues));
   }
 
   /** Creates a loadable from the given list of values */
@@ -27,12 +34,18 @@ public record EnumLoadable<E extends Enum<E>>(Class<E> enumClass, E[] allowedVal
     if (values.length == 0) {
       throw new IllegalArgumentException("Must have at least 1 value for an enum loadable");
     }
-    return new EnumLoadable<>(values[0].getDeclaringClass(), values);
+    return new EnumLoadable<>(values[0].getDeclaringClass(), Set.of(values));
+  }
+
+  /** @deprecated use {@link #allowed()} */
+  @Deprecated(forRemoval = true)
+  public E[] allowedValues() {
+    return allowed.toArray(Arrays.copyOf(enumClass.getEnumConstants(), allowed.size()));
   }
 
   @Override
   public E parseString(String name, String key, TypedMap context) {
-    for (E value : allowedValues) {
+    for (E value : allowed) {
       if (value.name().toLowerCase(Locale.ROOT).equals(name)) {
         return value;
       }
@@ -42,7 +55,10 @@ public record EnumLoadable<E extends Enum<E>>(Class<E> enumClass, E[] allowedVal
 
   @Override
   public String getString(E object) {
-    return object.name().toLowerCase(Locale.ROOT);
+    if (allowed.contains(object)) {
+      return object.name().toLowerCase(Locale.ROOT);
+    }
+    throw new IllegalArgumentException("Disallowed " + enumClass.getSimpleName() + " " + object);
   }
 
   @Override
