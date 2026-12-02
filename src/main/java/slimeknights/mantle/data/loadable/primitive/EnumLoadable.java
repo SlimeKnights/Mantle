@@ -17,9 +17,9 @@ import java.util.Set;
 import java.util.function.Function;
 
 /** Loadable for an enum value */
-public record EnumLoadable<E extends Enum<E>>(Class<E> enumClass, E[] allowedValues) implements StringLoadable<E> {
+public record EnumLoadable<E extends Enum<E>>(Class<E> enumClass, Set<E> allowedValues) implements StringLoadable<E> {
   public EnumLoadable(Class<E> enumClass) {
-    this(enumClass, enumClass.getEnumConstants());
+    this(enumClass, Set.of(enumClass.getEnumConstants()));
   }
 
   /** Creates a loadable from the given list of values */
@@ -28,7 +28,7 @@ public record EnumLoadable<E extends Enum<E>>(Class<E> enumClass, E[] allowedVal
     if (values.length == 0) {
       throw new IllegalArgumentException("Must have at least 1 value for an enum loadable");
     }
-    return new EnumLoadable<>(values[0].getDeclaringClass(), values);
+    return new EnumLoadable<>(values[0].getDeclaringClass(), Set.of(values));
   }
 
   @Override
@@ -43,7 +43,10 @@ public record EnumLoadable<E extends Enum<E>>(Class<E> enumClass, E[] allowedVal
 
   @Override
   public String getString(E object, TypedMap context) {
-    return object.name().toLowerCase(Locale.ROOT);
+    if (allowedValues.contains(object)) {
+      return object.name().toLowerCase(Locale.ROOT);
+    }
+    throw new IllegalArgumentException("Disallowed " + enumClass.getSimpleName() + " " + object);
   }
 
   @Override
