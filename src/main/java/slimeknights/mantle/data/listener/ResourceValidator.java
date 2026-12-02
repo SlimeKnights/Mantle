@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 
 /** Utility that handles checking if a resource exists in any resource pack. */
 @SuppressWarnings("unused")  // API
-public abstract class ResourceValidator implements ISafeManagerReloadListener, Predicate<ResourceLocation> {
+public class ResourceValidator implements ISafeManagerReloadListener, Predicate<ResourceLocation> {
   private final String folder;
   private final int trim;
   private final String extension;
@@ -66,8 +66,8 @@ public abstract class ResourceValidator implements ISafeManagerReloadListener, P
   }
 
   @Override
-  public void onResourceManagerReload(ResourceManager resourceManager) {
-    resources.clear();
+  public void onReloadSafe(ResourceManager resourceManager) {
+    clear();
   }
 
   /** Gets the resources, loading if not already loaded */
