@@ -49,6 +49,7 @@ import slimeknights.mantle.data.loadable.registry.HolderLoadable;
 import slimeknights.mantle.data.loadable.registry.LazyRegistryLoadable;
 import slimeknights.mantle.data.loadable.registry.RegistryHolderLoadable;
 import slimeknights.mantle.data.loadable.registry.RegistryLoadable;
+import slimeknights.mantle.data.loadable.registry.RegistryLoadableSyncNames;
 import slimeknights.mantle.network.codec.MantleStreamCodecs;
 
 import java.util.function.BiFunction;
@@ -75,7 +76,7 @@ public class Loadables {
   public static final ResourceLocationLoadable<Potion> POTION = new RegistryLoadable<>(BuiltInRegistries.POTION);
   public static final ResourceLocationLoadable<ParticleType<?>> PARTICLE_TYPE = new RegistryLoadable<>(BuiltInRegistries.PARTICLE_TYPE);
   public static final ResourceLocationLoadable<BlockEntityType<?>> BLOCK_ENTITY_TYPE = new RegistryLoadable<>(BuiltInRegistries.BLOCK_ENTITY_TYPE);
-  public static final ResourceLocationLoadable<RecipeType<?>> RECIPE_TYPE = new RegistryLoadable<>(BuiltInRegistries.RECIPE_TYPE);
+  public static final ResourceLocationLoadable<RecipeType<?>> RECIPE_TYPE = new RegistryLoadableSyncNames<>(BuiltInRegistries.RECIPE_TYPE);
   public static final ResourceLocationLoadable<DataComponentType<?>> DATA_COMPONENT_TYPE = new RegistryLoadable<>(BuiltInRegistries.DATA_COMPONENT_TYPE);
 
   /* Holder sets */
