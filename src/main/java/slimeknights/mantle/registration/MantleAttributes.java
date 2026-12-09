@@ -106,9 +106,18 @@ public class MantleAttributes {
   @SubscribeEvent
   static void equipmentDropChance(GetEquipmentDropChanceEvent event) {
     if (!event.isPreserved()) {
-      Player player = event.getEntity().lastHurtByPlayer;
-      if (player != null) {
-        event.setChance((float)(event.getChance() + player.getAttributeValue(EQUIPMENT_DROP_CHANCE_BOOST)));
+      LivingEntity target = event.getEntity();
+      Player killer = null;
+      // we want the last hurt by player instead of the entity that landed the final blow
+      // however, due to a bug in the event, its possible the attacker is passed as target with no access to target
+      // in that case, killing entity is our best choice (which is passed as target), but ensure it's a player so the attribute fetch doesn't throw
+      if (target != event.getKillingBlow().getEntity()) {
+        killer = target.lastHurtByPlayer;
+      } else if (target instanceof Player player) {
+        killer = player;
+      }
+      if (killer != null) {
+        event.setChance((float)(event.getChance() + killer.getAttributeValue(EQUIPMENT_DROP_CHANCE_BOOST)));
       }
     }
   }
