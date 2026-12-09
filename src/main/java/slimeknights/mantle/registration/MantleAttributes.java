@@ -57,8 +57,8 @@ public class MantleAttributes {
     addToAll(event, KNOCKBACK_MULTIPLIER);
     addToAll(event, LOOTING_BOOST);
     addToAll(event, FORTUNE_BOOST);
+    addToAll(event, EXPERIENCE_MULTIPLIER);
     // player attributes
-    event.add(EntityType.PLAYER, EXPERIENCE_MULTIPLIER);
     event.add(EntityType.PLAYER, EQUIPMENT_DROP_CHANCE_BOOST);
   }
 
@@ -86,8 +86,9 @@ public class MantleAttributes {
   /** Called when a block is broken to boost its XP using {@link #EXPERIENCE_MULTIPLIER}. */
   @SubscribeEvent
   static void blockDrops(BlockDropsEvent event) {
-    if (event.getBreaker() instanceof LivingEntity living) {
-      event.setDroppedExperience((int) Math.round(event.getDroppedExperience() * living.getAttributeValue(EXPERIENCE_MULTIPLIER)));
+    int experience = event.getDroppedExperience();
+    if (experience > 0 && event.getBreaker() instanceof LivingEntity living) {
+      event.setDroppedExperience((int) Math.round(experience * living.getAttributeValue(EXPERIENCE_MULTIPLIER)));
     }
   }
 
@@ -95,8 +96,9 @@ public class MantleAttributes {
   @SubscribeEvent
   static void livingExperienceDrop(LivingExperienceDropEvent event) {
     Player player = event.getAttackingPlayer();
-    if (player != null) {
-      event.setDroppedExperience((int) Math.round(event.getDroppedExperience() * player.getAttributeValue(EXPERIENCE_MULTIPLIER)));
+    int experience = event.getDroppedExperience();
+    if (experience > 0 && player != null) {
+      event.setDroppedExperience((int) Math.round(experience * player.getAttributeValue(EXPERIENCE_MULTIPLIER)));
     }
   }
 
