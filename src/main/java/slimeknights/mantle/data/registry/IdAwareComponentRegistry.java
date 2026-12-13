@@ -38,7 +38,11 @@ public class IdAwareComponentRegistry<T extends IdAwareObject> extends AbstractN
 
   @Override
   public ResourceLocation getKey(T object) {
-    return object.getId();
+    ResourceLocation id = object.getId();
+    if (!values.containsKey(id)) {
+      throw new IllegalArgumentException(errorText + id);
+    }
+    return id;
   }
 
   @Override
