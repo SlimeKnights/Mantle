@@ -77,5 +77,34 @@ public interface BaseRegistryLoadable<T> extends ResourceLocationLoadable<T> {
   default ArrayLoadable<Set<T>> set(int minSize) {
     return new SetLoadable.Ordered<>(this, minSize);
   }
+
+  /** Syncs registry contents by name instead of integer ID. Used for some registries that do not sync their contents to client */
+  interface SyncNames<T> extends BaseRegistryLoadable<T> {
+    @Override
+    default void encode(RegistryFriendlyByteBuf buffer, T object, TypedMap context) {
+      Registry<T> registry = registry();
+      if (registry == null) {
+        throw new EncoderException("Registry " + registryId() + " cannot be located");
+      }
+      ResourceLocation name = registry.getKey(object);
+      if (name == null) {
+        throw new DecoderException("Registry " + registryId() + " does not contain object " + object);
+      }
+      buffer.writeResourceLocation(name);
+    }
+
+    @Override
+    default T decode(RegistryFriendlyByteBuf buffer, TypedMap context) {
+      ResourceLocation name = buffer.readResourceLocation();
+      Registry<T> registry = registry();
+      if (registry != null) {
+        T value = registry.get(name);
+        if (value != null) {
+          return value;
+        }
+      }
+      throw new DecoderException("Registry " + registryId() + " does not contain name " + name);
+    }
+  }
 }
 
