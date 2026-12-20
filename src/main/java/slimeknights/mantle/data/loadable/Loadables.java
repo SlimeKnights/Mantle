@@ -4,6 +4,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponentPredicate;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -111,6 +112,7 @@ public class Loadables {
 
   /* Registry access codecs */
   public static final Loadable<DataComponentPatch> DATA_COMPONENTS = new CodecLoadable.Registry<>(DataComponentPatch.CODEC, DataComponentPatch.STREAM_CODEC);
+  public static final Loadable<DataComponentPredicate> DATA_COMPONENT_PREDICATE = new CodecLoadable.Registry<>(DataComponentPredicate.CODEC, DataComponentPredicate.STREAM_CODEC);
   public static final Loadable<LootPoolEntryContainer> LOOT_ENTRY = new CodecLoadable.Registry<>(LootPoolEntries.CODEC, null);
 
   /* Item Ingredients */
