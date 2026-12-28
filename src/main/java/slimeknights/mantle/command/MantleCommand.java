@@ -12,6 +12,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import slimeknights.mantle.command.argument.TagSourceArgument;
 import slimeknights.mantle.command.tags.ModifyTagCommand;
+import slimeknights.mantle.command.tags.TagCompareCommand;
 
 import java.util.function.Consumer;
 
@@ -71,6 +72,7 @@ public class MantleCommand {
     // sub commands
     register(builder, "tags", b -> {
       register(b, "view", ViewTagCommand::register);
+      register(b, "compare", TagCompareCommand::register);
       register(b, "entries", DumpTagCommand::register);
       register(b, "dump", DumpAllTagsCommand::register);
       register(b, "for", TagsForCommand::register);
