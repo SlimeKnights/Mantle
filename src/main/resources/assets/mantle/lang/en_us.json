@@ -39,6 +39,7 @@
   "attribute.name.mantle.equipment_drop_chance_boost": "Equipment Drop Chance",
 
   "command.mantle.view_tag.success": "Values for %s tag '%s':",
+  "command.mantle.compare_tag.success": "Values from %s tag '%s' absent from '%s':",
 
   "command.mantle.tags_for.success": "%s tags for '%s':",
   "command.mantle.tags_for.not_found": "Unknown %s registry value '%s'",

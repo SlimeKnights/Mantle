@@ -31,31 +31,17 @@ public class TagValuesCommand {
       .then(TagSourceArgument.argument().then(TagSourceArgument.tagArgument("name").executes(TagValuesCommand::run)));
   }
 
-  /**
-   * Runs the view-tag command with the generic registry type, done to make generics happy
-   * @param context  Tag context
-   * @return  Integer return
-   * @throws CommandSyntaxException  If invalid values are passed
-   */
-  private static <T> int runGeneric(CommandContext<CommandSourceStack> context, TagSource<T> registry) throws CommandSyntaxException {
-    ResourceLocation name = context.getArgument("name", ResourceLocation.class);
-    Collection<ResourceLocation> values = registry.keysInTag(name);
-    if (values != null) {
-      // start building output message
-      MutableComponent output = Component.translatableEscape("command.mantle.view_tag.success", registry.key().location(), name);
-
-      // if no values, print empty
-      if (values.isEmpty()) {
-        output.append("\n* ").append(EMPTY);
-      } else {
-        for (ResourceLocation value : values) {
-          output.append("\n* " + Objects.requireNonNull(value));
-        }
+  /** Appends all entries to the given component */
+  static MutableComponent appendEntries(MutableComponent base, Collection<ResourceLocation> values) {
+    // if no values, print empty
+    if (values.isEmpty()) {
+      base.append("\n* ").append(EMPTY);
+    } else {
+      for (ResourceLocation value : values) {
+        base.append("\n* " + Objects.requireNonNull(value));
       }
-      context.getSource().sendSuccess(() -> output, true);
-      return values.size();
     }
-    throw TAG_NOT_FOUND.create(registry.key().location(), name);
+    return base;
   }
 
   /**
@@ -65,6 +51,13 @@ public class TagValuesCommand {
    * @throws CommandSyntaxException  If invalid values are passed
    */
   private static int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-    return runGeneric(context, TagSourceArgument.get(context));
+    TagSource<?> registry = TagSourceArgument.get(context);
+    ResourceLocation name = context.getArgument("name", ResourceLocation.class);
+    Collection<ResourceLocation> values = registry.keysInTag(name);
+    if (values != null) {
+      context.getSource().sendSuccess(() -> appendEntries(Component.translatableEscape("command.mantle.view_tag.success", registry.key().location(), name), values), true);
+      return values.size();
+    }
+    throw TAG_NOT_FOUND.create(registry.key().location(), name);
   }
 }

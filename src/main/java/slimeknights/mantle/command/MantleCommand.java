@@ -13,6 +13,7 @@ import slimeknights.mantle.command.argument.RegistryArgument;
 import slimeknights.mantle.command.argument.TagSourceArgument;
 import slimeknights.mantle.command.tags.DumpAllTagsCommand;
 import slimeknights.mantle.command.tags.ModifyTagCommand;
+import slimeknights.mantle.command.tags.TagCompareCommand;
 import slimeknights.mantle.command.tags.TagEntriesCommand;
 import slimeknights.mantle.command.tags.TagValuesCommand;
 import slimeknights.mantle.command.tags.TagsForCommand;
@@ -61,6 +62,7 @@ public class MantleCommand {
     // sub commands
     register(builder, "tags", b -> {
       register(b, "view", TagValuesCommand::register);
+      register(b, "compare", TagCompareCommand::register);
       register(b, "entries", TagEntriesCommand::register);
       register(b, "dump", DumpAllTagsCommand::register);
       register(b, "for", TagsForCommand::register);
