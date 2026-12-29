@@ -11,8 +11,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
-import slimeknights.mantle.inventory.MultiModuleContainerMenu;
 import slimeknights.mantle.inventory.WrapperSlot;
+import slimeknights.mantle.inventory.menu.MultiModuleContainerMenu;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -72,16 +72,6 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
       this.updateSubmodule(module);
     }
   }
-
-//  @Override
-//  public void init(Minecraft mc, int width, int height) {
-//    super.init(mc, width, height);
-//
-//    for (ModuleScreen<?,?> module : this.modules) {
-//      module.init(mc, width, height);
-//      this.updateSubmodule(module);
-//    }
-//  }
 
   @Override
   protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
@@ -304,7 +294,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
 
   @Nullable
   protected ModuleScreen<?,?> getModuleForSlot(int slotNumber) {
-    return this.getModuleForContainer(this.getMenu().getSlotContainer(slotNumber));
+    return this.getModuleForContainer(this.getMenu().getModuleBySlot(slotNumber));
   }
 
   @Nullable

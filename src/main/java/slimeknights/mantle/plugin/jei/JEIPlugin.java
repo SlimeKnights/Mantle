@@ -38,7 +38,7 @@ import slimeknights.mantle.fluid.MantleFluids;
 import slimeknights.mantle.fluid.PotionFluidType;
 import slimeknights.mantle.fluid.transfer.FluidContainerTransferManager;
 import slimeknights.mantle.fluid.transfer.IDisplayFluidTransfer;
-import slimeknights.mantle.inventory.MultiModuleContainerMenu;
+import slimeknights.mantle.inventory.menu.MultiModuleContainerMenu;
 import slimeknights.mantle.plugin.jei.entity.EntityIngredientHelper;
 import slimeknights.mantle.plugin.jei.entity.EntityIngredientRenderer;
 import slimeknights.mantle.plugin.jei.fluid.FluidContainerTransferCategory;

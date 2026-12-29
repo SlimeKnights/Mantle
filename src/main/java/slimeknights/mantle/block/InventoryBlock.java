@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
-import slimeknights.mantle.inventory.BaseContainerMenu;
+import slimeknights.mantle.inventory.menu.SyncedContainerMenu;
 
 import javax.annotation.Nullable;
 
@@ -45,7 +45,7 @@ public abstract class InventoryBlock extends Block implements EntityBlock {
       MenuProvider container = this.getMenuProvider(state, world, pos);
       if (container != null) {
         player.openMenu(container, pos);
-        if (player.containerMenu instanceof BaseContainerMenu<?> menu && player instanceof ServerPlayer serverPlayer) {
+        if (player.containerMenu instanceof SyncedContainerMenu menu && player instanceof ServerPlayer serverPlayer) {
           menu.syncOnOpen(serverPlayer);
         }
       }
