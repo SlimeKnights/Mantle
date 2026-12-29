@@ -128,9 +128,9 @@ public abstract class InventoryContainerMenu extends AbstractContainerMenu {
   protected boolean moveItemStackTo(ItemStack stack, int startIndex, int endIndex, boolean useEndIndex) {
     // safer as it ensures the stack does not get placed in a result slot
     boolean changed = this.mergeItemStackRefill(stack, startIndex, endIndex, useEndIndex);
-    if (!stack.isEmpty() && stack.getCount() > 0) {
+    if (!stack.isEmpty()) {
       // ensures that if we have slots with a max size less than the item max size, it's properly spread across empty slots
-      changed |= this.mergeItemStackMove(stack, startIndex, endIndex, useEndIndex);
+      changed |= this.mergeItemStackEmpty(stack, startIndex, endIndex, useEndIndex);
     }
     return changed;
   }
@@ -180,7 +180,7 @@ public abstract class InventoryContainerMenu extends AbstractContainerMenu {
   }
 
   /** Like {@link #moveItemStackTo(ItemStack, int, int, boolean)} but only fills empty slots. */
-  protected boolean mergeItemStackMove(ItemStack stack, int startIndex, int endIndex, boolean reverseDirection) {
+  protected boolean mergeItemStackEmpty(ItemStack stack, int startIndex, int endIndex, boolean reverseDirection) {
     if (stack.isEmpty()) {
       return false;
     }

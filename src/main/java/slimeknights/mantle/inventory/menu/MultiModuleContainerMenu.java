@@ -161,7 +161,7 @@ public class MultiModuleContainerMenu<BE extends BlockEntity> extends BlockEntit
       nothingDone &= this.moveToPlayerInventory(itemstack);
 
       // Try moving module -> all submodules
-      nothingDone &= this.moveToAnyModule(itemstack, this.submodules);
+      nothingDone &= this.moveToAnyEmptyModule(itemstack, this.submodules);
     }
     // Slot is from the player inventory (if present)
     else if (index >= this.playerInventoryStart && this.playerInventoryStart >= 0) {
@@ -225,28 +225,7 @@ public class MultiModuleContainerMenu<BE extends BlockEntity> extends BlockEntit
     return this.playerInventoryStart > 0 && !this.moveItemStackTo(stack, this.playerInventoryStart, this.slots.size(), true);
   }
 
-  /** Moves the stack to any submodule */
-  protected boolean moveToAnyModule(ItemStack stack, Collection<AbstractContainerMenu> modules) {
-    if (stack.isEmpty()) {
-      return false;
-    }
-
-    for (AbstractContainerMenu submodule : modules) {
-      if (this.moveToModule(stack, submodule)) {
-        return true;
-      }
-    }
-
-    return false;
-  }
-
-  /** Moves the stack to the given submodule */
-  protected boolean moveToModule(ItemStack stack, AbstractContainerMenu modules) {
-    SlotRange range = this.moduleSlotRanges.get(modules);
-    return !this.moveItemStackTo(stack, range.min, range.max, false);
-  }
-
-  /** Refills stacks in any submodule from the list. Will not fill an empty slot. */
+  /** Refills stacks in any submodule from the list using {@link #mergeItemStackRefill(ItemStack, int, int, boolean)}. Will not fill an empty slot. */
   protected boolean refillAnyModule(ItemStack stack, Collection<AbstractContainerMenu> modules) {
     if (stack.isEmpty()) {
       return false;
@@ -261,9 +240,39 @@ public class MultiModuleContainerMenu<BE extends BlockEntity> extends BlockEntit
     return false;
   }
 
-  /** Refills stacks in the given submodule. Will not fill an empty slot. */
+  /** Refills stacks in the given submodule using {@link #mergeItemStackRefill(ItemStack, int, int, boolean)}. Will not fill an empty slot. */
   protected boolean refillModule(ItemStack stack, AbstractContainerMenu module) {
     SlotRange range = this.moduleSlotRanges.get(module);
     return !this.mergeItemStackRefill(stack, range.min, range.max, false);
+  }
+
+  /** Moves the stack to any submodule using {@link #mergeItemStackEmpty(ItemStack, int, int, boolean)}. Will not insert into an already filled slot. */
+  protected boolean moveToAnyEmptyModule(ItemStack stack, Collection<AbstractContainerMenu> modules) {
+    if (stack.isEmpty()) {
+      return false;
+    }
+
+    for (AbstractContainerMenu submodule : modules) {
+      if (this.moveToEmptyModule(stack, submodule)) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  /** Moves the stack to the given submodule {@link #mergeItemStackEmpty(ItemStack, int, int, boolean)}. Will not insert into an already filled slot. */
+  protected boolean moveToEmptyModule(ItemStack stack, AbstractContainerMenu modules) {
+    SlotRange range = this.moduleSlotRanges.get(modules);
+    return !this.mergeItemStackEmpty(stack, range.min, range.max, false);
+  }
+
+  /** Moves the stack to any submodule mirroring {@link #moveItemStackTo(ItemStack, int, int, boolean)}. Will attempt refill then move to empty. */
+  protected boolean moveToAnyModule(ItemStack stack, Collection<AbstractContainerMenu> modules) {
+    boolean changed = refillAnyModule(stack, modules);
+    if (!stack.isEmpty()) {
+      changed |= moveToAnyEmptyModule(stack, modules);
+    }
+    return changed;
   }
 }

@@ -83,16 +83,16 @@ public class MultiModuleContainerMenu<BE extends BlockEntity> extends slimeknigh
     return getModuleBySlot(slotNumber);
   }
 
-  /** @deprecated use {@link #moveToAnyModule(ItemStack, Collection)} */
+  /** @deprecated use {@link #moveToAnyEmptyModule(ItemStack, Collection)} */
   @Deprecated(forRemoval = true)
   protected boolean moveToAnyContainer(ItemStack itemstack, Collection<AbstractContainerMenu> containers) {
     return moveToAnyModule(itemstack, containers);
   }
 
-  /** @deprecated use {@link #moveToModule(ItemStack, AbstractContainerMenu)} */
+  /** @deprecated use {@link #moveToEmptyModule(ItemStack, AbstractContainerMenu)} */
   @Deprecated(forRemoval = true)
   protected boolean moveToContainer(ItemStack itemstack, AbstractContainerMenu container) {
-    return moveToModule(itemstack, container);
+    return moveToEmptyModule(itemstack, container);
   }
 
   /** @deprecated use {@link #refillAnyModule(ItemStack, Collection)} */
