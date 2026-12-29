@@ -1,5 +1,6 @@
 package slimeknights.mantle.inventory;
 
+import lombok.Getter;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
@@ -12,9 +13,10 @@ import javax.annotation.Nullable;
 /** @deprecated use {@link BlockEntityContainerMenu} or {@link SyncedContainerMenu} */
 @Deprecated(forRemoval = true)
 public class BaseContainerMenu<TILE extends BlockEntity> extends BlockEntityContainerMenu<TILE> implements SyncedContainerMenu {
-  /** @deprecated use {@link #blockEntity} */
+  /** @deprecated use {@link #blockEntity} or {@link #getBlockEntity()} */
   @Deprecated(forRemoval = true)
   @Nullable
+  @Getter
   protected final TILE tile;
   @Nullable
   protected final Inventory inv;
@@ -23,13 +25,6 @@ public class BaseContainerMenu<TILE extends BlockEntity> extends BlockEntityCont
     super(type, id, tile);
     this.inv = inv;
     this.tile = tile;
-  }
-
-  /** @deprecated use {@link #getBlockEntity()} */
-  @Deprecated(forRemoval = true)
-  @Nullable
-  public TILE getTile() {
-    return this.tile;
   }
 
   @Override
@@ -43,9 +38,8 @@ public class BaseContainerMenu<TILE extends BlockEntity> extends BlockEntityCont
     return this.tile != null && this.tile == otherContainer.tile;
   }
 
-  /*
-   * Call this to add the player's inventory to the GUI.
-   */
+  /** @deprecated use {@link #addInventorySlots(Inventory)} */
+  @Deprecated(forRemoval = true)
   protected void addInventorySlots() {
     if (this.inv != null) {
       this.addInventorySlots(this.inv);

@@ -145,19 +145,14 @@ public abstract class InventoryContainerMenu extends AbstractContainerMenu {
     }
 
     boolean changed = false;
-    int i = startIndex;
-    if (reverseDirection) {
-      i = endIndex - 1;
-    }
-
     if (stack.isStackable()) {
+      int i = reverseDirection ? endIndex - 1 : startIndex;
       while (!stack.isEmpty() && (reverseDirection ? i >= startIndex : i < endIndex)) {
         Slot slot = this.slots.get(i);
         ItemStack slotStack = slot.getItem();
 
-        // TODO: we had one notable change: this method was protected against transferring into result slots making it easier to do transfer ranges
+        // change: skip slots that do not support modifying
         // TODO: could instead call mayPlace?
-        // worth keeping the override for that? necessary for our simple quick move
         if (!slotStack.isEmpty() && this.canTakeItemForPickAll(stack, slot) && ItemStack.isSameItemSameComponents(stack, slotStack)) {
           int newCount = slotStack.getCount() + stack.getCount();
           int limit = slot.getMaxStackSize(stack);
@@ -190,17 +185,10 @@ public abstract class InventoryContainerMenu extends AbstractContainerMenu {
       return false;
     }
     boolean changed = false;
-    int i;
-    if (reverseDirection) {
-      i = endIndex - 1;
-    } else {
-      i = startIndex;
-    }
+    int i = reverseDirection ? endIndex - 1 : startIndex;
     while (reverseDirection ? i >= startIndex : i < endIndex) {
       Slot slot = this.slots.get(i);
-      ItemStack slotStack = slot.getItem();
-
-      if (slotStack.isEmpty() && slot.mayPlace(stack)) {
+      if (slot.getItem().isEmpty() && slot.mayPlace(stack)) {
         int limit = slot.getMaxStackSize(stack);
         slot.setByPlayer(stack.split(Math.min(stack.getCount(), limit)));
         slot.setChanged();
