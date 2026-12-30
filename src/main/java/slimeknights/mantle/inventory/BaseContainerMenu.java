@@ -1,7 +1,6 @@
 package slimeknights.mantle.inventory;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -104,11 +103,6 @@ public class BaseContainerMenu<TILE extends BlockEntity> extends AbstractContain
     return false;
   }
 
-  @Override
-  public NonNullList<ItemStack> getItems() {
-    return super.getItems();
-  }
-
   /*
    * Call this to add the player's inventory to the GUI.
    */
@@ -204,110 +198,90 @@ public class BaseContainerMenu<TILE extends BlockEntity> extends AbstractContain
   // Fix for a vanilla bug: doesn't take Slot.getMaxStackSize into account
   @Override
   protected boolean moveItemStackTo(ItemStack stack, int startIndex, int endIndex, boolean useEndIndex) {
-    boolean ret = this.mergeItemStackRefill(stack, startIndex, endIndex, useEndIndex);
-    if (!stack.isEmpty() && stack.getCount() > 0) {
-      ret |= this.mergeItemStackMove(stack, startIndex, endIndex, useEndIndex);
+    // safer as it ensures the stack does not get placed in a result slot
+    boolean changed = this.mergeItemStackRefill(stack, startIndex, endIndex, useEndIndex);
+    if (!stack.isEmpty()) {
+      // ensures that if we have slots with a max size less than the item max size, it's properly spread across empty slots
+      changed |= this.mergeItemStackMove(stack, startIndex, endIndex, useEndIndex);
     }
-    return ret;
+    return changed;
   }
 
-  // only refills items that are already present
-  protected boolean mergeItemStackRefill(ItemStack stack, int startIndex, int endIndex, boolean useEndIndex) {
-    if (stack.getCount() <= 0) {
+  /**
+   * Like {@link #moveItemStackTo(ItemStack, int, int, boolean)} but only fills slots that already have the item.
+   * Used to transfer matching items into side modules and is safer as it will not transfer into result slots.
+   */
+  protected boolean mergeItemStackRefill(ItemStack stack, int startIndex, int endIndex, boolean reverseDirection) {
+    if (stack.isEmpty()) {
       return false;
     }
 
-    boolean flag1 = false;
-    int k = startIndex;
-
-    if (useEndIndex) {
-      k = endIndex - 1;
-    }
-
-    Slot slot;
-    ItemStack itemstack1;
-
+    boolean changed = false;
     if (stack.isStackable()) {
-      while (stack.getCount() > 0 && (!useEndIndex && k < endIndex || useEndIndex && k >= startIndex)) {
-        slot = this.slots.get(k);
-        itemstack1 = slot.getItem();
+      int i = reverseDirection ? endIndex - 1 : startIndex;
+      while (!stack.isEmpty() && (!reverseDirection && i < endIndex || reverseDirection && i >= startIndex)) {
+        Slot slot = this.slots.get(i);
+        ItemStack slotStack = slot.getItem();
 
-        if (!itemstack1.isEmpty() && ItemStack.isSameItemSameTags(stack, itemstack1) && this.canTakeItemForPickAll(stack, slot)) {
-          int l = itemstack1.getCount() + stack.getCount();
-          int limit = Math.min(stack.getMaxStackSize(), slot.getMaxStackSize(stack));
-
-          if (l <= limit) {
+        // change: skip slots that do not support modifying
+        // TODO: could instead call mayPlace?
+        if (!slotStack.isEmpty() && this.canTakeItemForPickAll(stack, slot) && ItemStack.isSameItemSameTags(stack, slotStack)) {
+          int newCount = slotStack.getCount() + stack.getCount();
+          int limit = slot.getMaxStackSize(stack);
+          if (newCount <= limit) {
             stack.setCount(0);
-            itemstack1.setCount(l);
+            slotStack.setCount(newCount);
             slot.setChanged();
-            flag1 = true;
-          } else if (itemstack1.getCount() < limit) {
-            stack.shrink(limit - itemstack1.getCount());
-            itemstack1.setCount(limit);
+            changed = true;
+          } else if (slotStack.getCount() < limit) {
+            stack.shrink(limit - slotStack.getCount());
+            slotStack.setCount(limit);
             slot.setChanged();
-            flag1 = true;
+            changed = true;
           }
         }
-
-        if (useEndIndex) {
-          --k;
+        if (reverseDirection) {
+          --i;
         } else {
-          ++k;
+          ++i;
         }
       }
     }
 
-    return flag1;
+    return changed;
   }
 
-  // only moves items into empty slots
-  protected boolean mergeItemStackMove(ItemStack stack, int startIndex, int endIndex, boolean useEndIndex) {
-    if (stack.getCount() <= 0) {
+  /** Like {@link #moveItemStackTo(ItemStack, int, int, boolean)} but only fills empty slots. */
+  protected boolean mergeItemStackMove(ItemStack stack, int startIndex, int endIndex, boolean reverseDirection) {
+    if (stack.isEmpty()) {
       return false;
     }
 
-    boolean flag1 = false;
-    int k;
-
-    if (useEndIndex) {
-      k = endIndex - 1;
-    } else {
-      k = startIndex;
-    }
-
-    while (!useEndIndex && k < endIndex || useEndIndex && k >= startIndex) {
-      Slot slot = this.slots.get(k);
-      ItemStack itemstack1 = slot.getItem();
-
-      // Forge: Make sure to respect isItemValid in the slot.
-      if (itemstack1.isEmpty() && slot.mayPlace(stack) && this.canTakeItemForPickAll(stack, slot)) {
+    boolean changed = false;
+    int i = reverseDirection ? endIndex - 1 : startIndex;
+    while (reverseDirection ? i >= startIndex : i < endIndex) {
+      Slot slot = this.slots.get(i);
+      if (slot.getItem().isEmpty() && slot.mayPlace(stack)) {
         int limit = slot.getMaxStackSize(stack);
-        ItemStack stack2 = stack.copy();
-
-        if (stack2.getCount() > limit) {
-          stack2.setCount(limit);
-          stack.shrink(limit);
-        } else {
-          stack.setCount(0);
-        }
-
-        slot.set(stack2);
+        slot.setByPlayer(stack.split(Math.min(stack.getCount(), limit)));
         slot.setChanged();
-        flag1 = true;
+        changed = true;
 
+        // optimization: only break if empty, otherwise continue filling slots
+        // vanilla accomplishes the same thing by looping quick move until it can't quick move anymore
         if (stack.isEmpty()) {
           break;
         }
       }
 
-      if (useEndIndex) {
-        --k;
+      if (reverseDirection) {
+        --i;
       } else {
-        ++k;
+        ++i;
       }
     }
 
-    return flag1;
+    return changed;
   }
 
   /**
