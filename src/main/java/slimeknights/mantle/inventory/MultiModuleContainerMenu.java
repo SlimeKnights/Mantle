@@ -152,7 +152,7 @@ public class MultiModuleContainerMenu<TILE extends BlockEntity> extends BaseCont
       nothingDone &= this.moveToPlayerInventory(itemstack);
 
       // Try moving module -> all submodules
-      nothingDone &= this.moveToAnyContainer(itemstack, this.subContainers);
+      nothingDone &= this.moveToAnyEmptyModule(itemstack, this.subContainers);
     }
     // Slot is from the player inventory (if present)
     else if (index >= this.playerInventoryStart && this.playerInventoryStart >= 0) {
@@ -160,7 +160,7 @@ public class MultiModuleContainerMenu<TILE extends BlockEntity> extends BaseCont
       nothingDone &= this.moveToTileInventory(itemstack);
 
       // try moving player -> modules
-      nothingDone &= this.moveToAnyContainer(itemstack, this.subContainers);
+      nothingDone &= this.moveToAnyModule(itemstack, this.subContainers);
     }
     // you violated some assumption or something. Shame on you.
     else {
@@ -212,48 +212,95 @@ public class MultiModuleContainerMenu<TILE extends BlockEntity> extends BaseCont
 
     return this.playerInventoryStart > 0 && !this.moveItemStackTo(itemstack, this.playerInventoryStart, this.slots.size(), true);
   }
-
-  protected boolean moveToAnyContainer(ItemStack itemstack, Collection<AbstractContainerMenu> containers) {
-    if (itemstack.isEmpty()) {
+  
+  /** Refills stacks in any submodule from the list using {@link #mergeItemStackRefill(ItemStack, int, int, boolean)}. Will not fill an empty slot. */
+  protected boolean refillAnyContainer(ItemStack stack, Collection<AbstractContainerMenu> containers) {
+    if (stack.isEmpty()) {
       return false;
     }
 
+    boolean nothingDone = true;
     for (AbstractContainerMenu submodule : containers) {
-      if (this.moveToContainer(itemstack, submodule)) {
-        return true;
+      nothingDone &= this.refillContainer(stack, submodule);
+      if (stack.isEmpty()) {
+        break;
       }
     }
 
-    return false;
+    return nothingDone;
   }
 
-  protected boolean moveToContainer(ItemStack itemstack, AbstractContainerMenu container) {
-    Pair<Integer, Integer> range = this.subContainerSlotRanges.get(container);
-    return !this.moveItemStackTo(itemstack, range.getLeft(), range.getRight(), false);
-  }
-
-  protected boolean refillAnyContainer(ItemStack itemstack, Collection<AbstractContainerMenu> containers) {
-    if (itemstack.isEmpty()) {
-      return false;
-    }
-
-    for (AbstractContainerMenu submodule : containers) {
-      if (this.refillContainer(itemstack, submodule)) {
-        return true;
-      }
-    }
-
-    return false;
-  }
-
+  /** Refills stacks in the given submodule using {@link #mergeItemStackRefill(ItemStack, int, int, boolean)}. Will not fill an empty slot. */
   protected boolean refillContainer(ItemStack itemstack, AbstractContainerMenu container) {
     Pair<Integer, Integer> range = this.subContainerSlotRanges.get(container);
     return !this.mergeItemStackRefill(itemstack, range.getLeft(), range.getRight(), false);
   }
 
   /**
-   * Searches for a sidechest to display in the UI
+   * Moves the stack to any submodule using {@link #moveItemStackTo(ItemStack, int, int, boolean)}. Will not insert into an already filled slot.
+   * @deprecated use {@link #moveToAnyModule(ItemStack, Collection)} or {@link #moveToAnyEmptyModule(ItemStack, Collection)}
    */
+  @Deprecated(forRemoval = true)
+  protected boolean moveToAnyContainer(ItemStack itemstack, Collection<AbstractContainerMenu> containers) {
+    if (itemstack.isEmpty()) {
+      return false;
+    }
+
+    boolean nothingDone = true;
+    for (AbstractContainerMenu submodule : containers) {
+      nothingDone &= this.moveToContainer(itemstack, submodule);
+      if (itemstack.isEmpty()) {
+        break;
+      }
+    }
+
+    return nothingDone;
+  }
+
+  /**
+   * Moves the stack to the given submodule {@link #moveItemStackTo(ItemStack, int, int, boolean)}. Will not insert into an already filled slot.
+   * @deprecated use {@link #moveToEmptyModule(ItemStack, AbstractContainerMenu)}. No variant is provided using {@link #moveItemStackTo(ItemStack, int, int, boolean)} as that has not been needed.
+   */
+  @Deprecated(forRemoval = true)
+  protected boolean moveToContainer(ItemStack itemstack, AbstractContainerMenu container) {
+    Pair<Integer, Integer> range = this.subContainerSlotRanges.get(container);
+    return !this.moveItemStackTo(itemstack, range.getLeft(), range.getRight(), false);
+  }
+
+  /** Moves the stack to any submodule using {@link #mergeItemStackMove(ItemStack, int, int, boolean)}. Will not insert into an already filled slot. */
+  protected boolean moveToAnyEmptyModule(ItemStack stack, Collection<AbstractContainerMenu> modules) {
+    if (stack.isEmpty()) {
+      return false;
+    }
+
+    boolean nothingDone = true;
+    for (AbstractContainerMenu submodule : modules) {
+      nothingDone &= this.moveToEmptyModule(stack, submodule);
+      if (stack.isEmpty()) {
+        break;
+      }
+    }
+
+    return nothingDone;
+  }
+
+  /** Moves the stack to the given submodule {@link #mergeItemStackMove(ItemStack, int, int, boolean)}. Will not insert into an already filled slot. */
+  protected boolean moveToEmptyModule(ItemStack stack, AbstractContainerMenu module) {
+    Pair<Integer, Integer> range = this.subContainerSlotRanges.get(module);
+    return !this.mergeItemStackMove(stack, range.getLeft(), range.getRight(), false);
+  }
+
+  /** Moves the stack to any submodule using {@link #mergeItemStackMove(ItemStack, int, int, boolean)}. Will attempt refill then move to empty. */
+  protected boolean moveToAnyModule(ItemStack stack, Collection<AbstractContainerMenu> modules) {
+    boolean nothingDone = refillAnyContainer(stack, modules);
+    if (!stack.isEmpty()) {
+      nothingDone &= moveToAnyEmptyModule(stack, modules);
+    }
+    return nothingDone;
+  }
+
+  /** @deprecated Long since unused since we now do side inventories by capability. */
+  @Deprecated(forRemoval = true)
   @Nullable
   public <TE extends BlockEntity> TE detectTE(Class<TE> clazz) {
     if (this.tile == null) {
@@ -266,6 +313,7 @@ public class MultiModuleContainerMenu<TILE extends BlockEntity> extends BaseCont
     }
   }
 
+  @Deprecated(forRemoval = true)
   @Nullable
   private <TE extends BlockEntity> TE detectChest(BlockPos pos, Class<TE> clazz) {
     if (this.tile == null) {
