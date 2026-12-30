@@ -231,13 +231,15 @@ public class MultiModuleContainerMenu<BE extends BlockEntity> extends BlockEntit
       return false;
     }
 
+    boolean nothingDone = true;
     for (AbstractContainerMenu submodule : modules) {
-      if (this.refillModule(stack, submodule)) {
-        return true;
+      nothingDone &= this.refillModule(stack, submodule);
+      if (stack.isEmpty()) {
+        break;
       }
     }
 
-    return false;
+    return nothingDone;
   }
 
   /** Refills stacks in the given submodule using {@link #mergeItemStackRefill(ItemStack, int, int, boolean)}. Will not fill an empty slot. */
@@ -252,13 +254,15 @@ public class MultiModuleContainerMenu<BE extends BlockEntity> extends BlockEntit
       return false;
     }
 
+    boolean nothingDone = true;
     for (AbstractContainerMenu submodule : modules) {
-      if (this.moveToEmptyModule(stack, submodule)) {
-        return true;
+      nothingDone &= this.moveToEmptyModule(stack, submodule);
+      if (stack.isEmpty()) {
+        break;
       }
     }
 
-    return false;
+    return nothingDone;
   }
 
   /** Moves the stack to the given submodule {@link #mergeItemStackEmpty(ItemStack, int, int, boolean)}. Will not insert into an already filled slot. */
