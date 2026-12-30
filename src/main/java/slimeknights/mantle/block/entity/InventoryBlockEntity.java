@@ -29,7 +29,8 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
   private static final String TAG_ITEMS = "Items";
   private static final String TAG_SLOT = "Slot";
 
-  private NonNullList<ItemStack> inventory;
+  /** Direct access to the inventory list. Do not use to modify (see {@link #setItem(int, ItemStack)}) but may be used for reading for contexts expecting a NonNullList. */
+  protected NonNullList<ItemStack> inventory;
   /** If true, the inventory size is saved to NBT, false means you are responsible for serializing it if it changes */
   private final boolean saveSizeToNBT;
   protected int stackSizeLimit;
