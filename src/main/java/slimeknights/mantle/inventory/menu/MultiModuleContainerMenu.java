@@ -269,10 +269,10 @@ public class MultiModuleContainerMenu<BE extends BlockEntity> extends BlockEntit
 
   /** Moves the stack to any submodule mirroring {@link #moveItemStackTo(ItemStack, int, int, boolean)}. Will attempt refill then move to empty. */
   protected boolean moveToAnyModule(ItemStack stack, Collection<AbstractContainerMenu> modules) {
-    boolean changed = refillAnyModule(stack, modules);
+    boolean nothingDone = refillAnyModule(stack, modules);
     if (!stack.isEmpty()) {
-      changed |= moveToAnyEmptyModule(stack, modules);
+      nothingDone &= moveToAnyEmptyModule(stack, modules);
     }
-    return changed;
+    return nothingDone;
   }
 }
