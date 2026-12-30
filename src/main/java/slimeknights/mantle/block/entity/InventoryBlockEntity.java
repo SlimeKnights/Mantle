@@ -247,6 +247,9 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
    */
   public void readInventoryFromNBT(CompoundTag tag, Provider provider) {
     ListTag list = tag.getList(TAG_ITEMS, Tag.TAG_COMPOUND);
+    // remove all existing stacks, read is a replace operation
+    // mostly impacts editing with commands
+    this.inventory.clear();
 
     int limit = this.getMaxStackSize();
     ItemStack stack;
